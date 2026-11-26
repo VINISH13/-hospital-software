@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Prescriptions{% endblock %}
+{% block page_title %}Prescriptions{% endblock %}
+{% block content %}
+<div class="page-head">
+  <form class="filter-bar" method="get">
+    <select class="form-select" name="status" onchange="this.form.submit()"><option value="">All</option>
+      {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </form>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Rx</th><th>Patient</th><th>Doctor</th><th>Items</th><th>Created</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for rx in prescriptions %}
+    <tr><td class="fw-semibold">{{ rx.code }}</td><td>{{ rx.patient.full_name }}<div class="small text-muted">{{ rx.patient.mrn }}</div></td><td class="small">{{ rx.doctor }}</td>
+      <td>{{ rx.items.all|length }}</td><td class="small">{{ rx.created_at|date:"d M H:i" }}</td><td>{% status_badge rx.status rx.get_status_display %}</td>
+      <td class="text-end"><a href="{% url 'pharmacy:prescription_detail' rx.pk %}" class="btn btn-sm {% if rx.status == 'pending' %}btn-primary{% else %}btn-light{% endif %}">{% if rx.status == 'pending' %}Dispense{% else %}View{% endif %}</a></td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty"><i class="bi bi-capsule"></i>No prescriptions.</div></td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

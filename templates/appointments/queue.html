@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}OPD live queue{% endblock %}
+{% block page_title %}OPD live queue{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="filter-bar">
+    <select class="form-select" id="queueDoctor"><option value="">All doctors</option>{% for d in doctors %}<option value="{{ d.pk }}">{{ d }}</option>{% endfor %}</select>
+    <span class="text-muted small"><span class="live-dot"></span>Auto-refreshing · last update <span id="queueUpdated">—</span></span>
+  </div>
+  <button class="btn btn-light" onclick="document.documentElement.requestFullscreen()"><i class="bi bi-arrows-fullscreen me-1"></i> Full screen (waiting-room display)</button>
+</div>
+<div id="queueBoard" class="queue-board"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const board = document.getElementById("queueBoard"), sel = document.getElementById("queueDoctor");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  async function load() {
+    const res = await fetch("{% url 'appointments:queue_api' %}?doctor=" + sel.value);
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("queueUpdated").textContent = data.updated;
+    board.innerHTML = data.doctors.length ? data.doctors.map((d) => `
+      <div class="card queue-col"><div class="card-header">${esc(d.doctor)}</div><div class="card-body">
+        <div class="text-muted small mb-1">Now consulting</div>
+        <div class="now mb-3">${d.now ? "#" + d.now.token : "—"}</div>
+        ${d.now ? `<div class="mb-3 fw-semibold">${esc(d.now.patient)}</div>` : ""}
+        <div class="text-muted small mb-1">Waiting (${d.waiting.length})</div>
+        <div class="waiting">${d.waiting.map((w) => `<span title="${esc(w.patient)}">#${w.token}</span>`).join("") || '<span class="text-muted fw-normal bg-transparent p-0">No one waiting</span>'}</div>
+        <div class="small text-muted mt-2">${d.scheduled} more scheduled today</div>
+      </div></div>`).join("") : '<div class="card"><div class="empty"><i class="bi bi-cup-hot"></i>No active OPD queue right now.</div></div>';
+  }
+  sel.addEventListener("change", load);
+  load();
+  setInterval(load, Math.min(window.HMS.pollMs, 5000));
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Admissions{% endblock %}
+{% block page_title %}Inpatient admissions (IPD){% endblock %}
+{% block content %}
+<div class="page-head">
+  <form class="filter-bar" method="get">
+    <select class="form-select" name="status" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+    {% if user.role == 'doctor' %}<div class="form-check ms-2"><input class="form-check-input" type="checkbox" name="mine" value="1" id="mine" {% if request.GET.mine %}checked{% endif %} onchange="this.form.submit()"><label for="mine" class="form-check-label">Only my patients</label></div>{% endif %}
+  </form>
+  <a href="{% url 'clinical:admission_create' %}" class="btn btn-primary"><i class="bi bi-hospital me-1"></i> Admit patient</a>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Admission</th><th>Patient</th><th>Ward / bed</th><th>Doctor</th><th>Admitted</th><th>Stay</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in admissions %}
+    <tr><td class="fw-semibold">{{ a.code }}</td><td><a class="text-body fw-semibold" href="{% url 'patients:detail' a.patient_id %}">{{ a.patient.full_name }}</a><div class="small text-muted">{{ a.patient.mrn }}</div></td>
+      <td>{{ a.bed }}</td><td class="small">{{ a.attending_doctor }}</td><td class="small">{{ a.admitted_at|date:"d M Y H:i" }}</td>
+      <td>{{ a.length_of_stay }} d</td><td>{% status_badge a.status a.get_status_display %}</td>
+      <td class="text-end"><a href="{% url 'clinical:admission_detail' a.pk %}" class="btn btn-sm btn-light">Open</a></td></tr>
+  {% empty %}<tr><td colspan="8"><div class="empty"><i class="bi bi-hospital"></i>No admissions.</div></td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

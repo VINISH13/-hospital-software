@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="list-group list-group-flush">
+  {% for n in page_obj %}
+    <a href="{% url 'core:notification_open' n.pk %}" class="list-group-item list-group-item-action d-flex gap-3 py-3 {% if not n.is_read %}bg-light{% endif %}">
+      <span class="stat-icon tone-{% if n.level == 'danger' %}danger{% elif n.level == 'warning' %}warning{% elif n.level == 'success' %}success{% else %}info{% endif %}" style="width:38px;height:38px;font-size:1rem"><i class="bi bi-bell"></i></span>
+      <span class="flex-grow-1"><span class="fw-semibold">{{ n.title }}</span>{% if not n.is_read %} <span class="badge badge-soft-primary">New</span>{% endif %}<br><span class="text-muted small">{{ n.message }}</span></span>
+      <small class="text-muted text-nowrap">{{ n.created_at|timesince }} ago</small>
+    </a>
+  {% empty %}
+    <div class="empty"><i class="bi bi-bell-slash"></i>No notifications yet.</div>
+  {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

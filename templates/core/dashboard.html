@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<section class="dash-hero mb-4">
+  <div class="dash-hero-main">
+    <div class="eyebrow"><span class="live-dot"></span>{% if user.is_superuser and user.role != 'admin' %}Administrator{% else %}{{ user.get_role_display }}{% endif %} workspace · {{ HOSPITAL_NAME }}</div>
+    <h2 class="hero-title">{{ greeting }}, {{ user.first_name|default:user.username }}</h2>
+    <p class="hero-sub">Here's what's happening at the hospital today.</p>
+    {% if quick_actions %}
+    <div class="hero-actions">
+      {% for a in quick_actions %}<a href="{{ a.url }}" class="btn {% if a.primary %}btn-primary{% else %}btn-glass{% endif %}"><i class="bi {{ a.icon }} me-1"></i>{{ a.label }}</a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="dash-hero-clock">
+    <div class="clock-label"><i class="bi bi-clock me-1"></i>Local time</div>
+    <div class="clock" data-clock>{% now "h:i" %}<span class="clock-ampm">{% now "A" %}</span></div>
+    <div class="clock-date">{% now "l, j F Y" %}</div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4" data-stats-url="{% url 'core:api_stats' %}{% if reception_cards %} {% url 'core:api_reception_stats' %}{% endif %}">
+  {% for s in stats %}{% include "core/dashboard/_stat_card.html" %}{% endfor %}
+  {% for s in reception_cards %}{% include "core/dashboard/_stat_card.html" with live_src="reception" %}{% endfor %}
+</div>
+{% with "core/dashboard/"|add:dash_role|add:".html" as panel %}{% include panel %}{% endwith %}
+{% endblock %}

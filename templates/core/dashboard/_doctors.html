@@ -1,0 +1,27 @@
+<div class="card h-100" id="panel-doctors" data-live-panel>
+  <div class="card-header"><span><i class="bi bi-person-badge me-2 text-primary"></i>Doctors on duty</span><a href="{% url 'appointments:queue' %}" class="small">Live queue</a></div>
+  <div class="card-body">
+    <div class="doc-grid">
+    {% for d in doctors %}
+      <div class="doc-card">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="avatar">{{ d.user.first_name|first }}{{ d.user.last_name|first }}</span>
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold text-truncate">{{ d.user }}</div>
+            <div class="small text-muted text-truncate">{{ d.profile.specialization|default:"Doctor" }}</div>
+          </div>
+          <span class="state state-{{ d.tone }}">{{ d.state }}</span>
+        </div>
+        <div class="doc-stats">
+          <div><strong>{{ d.total }}</strong><span>Today</span></div>
+          <div><strong>{{ d.waiting }}</strong><span>Waiting</span></div>
+          <div><strong>{{ d.done }}</strong><span>Seen</span></div>
+        </div>
+        <div class="meter mt-2" title="{{ d.progress }}% of today's list seen"><span style="width:{{ d.progress }}%"></span></div>
+      </div>
+    {% empty %}
+      <div class="empty"><i class="bi bi-person-badge"></i>No doctors set up.</div>
+    {% endfor %}
+    </div>
+  </div>
+</div>

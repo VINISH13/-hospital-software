@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Lab orders{% endblock %}
+{% block page_title %}Laboratory orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <form class="filter-bar" method="get">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Patient, MRN or test">
+    <select class="form-select" name="status" onchange="this.form.submit()">
+      <option value="pending" {% if status == 'pending' %}selected{% endif %}>All pending</option>
+      <option value="" {% if not status %}selected{% endif %}>Everything</option>
+      {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-light"><i class="bi bi-search"></i></button>
+  </form>
+  {% if user.role == 'doctor' %}<a href="{% url 'laboratory:order_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Order tests</a>{% endif %}
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Priority</th><th>Ordered by</th><th>Ordered</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr class="{% if o.is_abnormal %}table-danger{% endif %}"><td class="fw-semibold">{{ o.code }}</td><td>{{ o.patient.full_name }}<div class="small text-muted">{{ o.patient.mrn }}</div></td>
+      <td>{{ o.test.name }}</td><td>{% status_badge o.priority o.get_priority_display %}</td><td class="small">{{ o.ordered_by }}</td>
+      <td class="small">{{ o.created_at|date:"d M H:i" }}</td><td>{% status_badge o.status o.get_status_display %}</td>
+      <td class="text-end"><a href="{% url 'laboratory:order_detail' o.pk %}" class="btn btn-sm btn-light">Open</a></td></tr>
+  {% empty %}<tr><td colspan="8"><div class="empty"><i class="bi bi-eyedropper"></i>No orders.</div></td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

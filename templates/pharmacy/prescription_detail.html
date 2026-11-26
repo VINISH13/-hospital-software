@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}{{ rx.code }}{% endblock %}
+{% block page_title %}Prescription {{ rx.code }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-xl-9">
+<div class="card">
+  <div class="card-header"><span>{{ rx.patient.full_name }} · {{ rx.patient.mrn }}</span>{% status_badge rx.status rx.get_status_display %}</div>
+  <div class="card-body">
+    <div class="small text-muted mb-3">Prescribed by {{ rx.doctor }} on {{ rx.created_at|date:"d M Y, H:i" }}{% if rx.dispensed_at %} · dispensed by {{ rx.dispensed_by }} on {{ rx.dispensed_at|date:"d M Y, H:i" }}{% endif %}</div>
+    {% if rx.patient.allergies %}<div class="alert alert-danger py-2"><strong>Allergies:</strong> {{ rx.patient.allergies }}</div>{% endif %}
+    <div class="table-responsive"><table class="table border">
+      <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Days</th><th class="text-end">Qty</th><th class="text-end">In stock</th><th class="text-end">Amount</th></tr></thead>
+      <tbody>{% for i in items %}<tr>
+        <td class="fw-semibold">{{ i.medicine }}<div class="small text-muted">{{ i.instructions }}</div></td><td>{{ i.dosage }}</td><td>{{ i.frequency }}</td><td>{{ i.duration_days }}</td>
+        <td class="text-end">{{ i.quantity }}</td>
+        <td class="text-end {% if i.medicine.stock_quantity < i.quantity %}text-danger fw-bold{% endif %}">{{ i.medicine.stock_quantity }}</td>
+        <td class="text-end">{{ i.line_total|money }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th colspan="6" class="text-end">Total</th><th class="text-end">{{ total|money }}</th></tr></tfoot>
+    </table></div>
+  </div>
+  <div class="card-footer bg-transparent d-flex justify-content-between">
+    <a href="{% url 'pharmacy:prescription_list' %}" class="btn btn-light">Back</a>
+    {% if rx.status == 'pending' and user.role == 'pharmacist' or rx.status == 'pending' and user.is_hospital_admin %}
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'pharmacy:prescription_cancel' rx.pk %}" data-confirm="Cancel this prescription?">{% csrf_token %}<button class="btn btn-outline-danger">Cancel</button></form>
+      <form method="post" action="{% url 'pharmacy:prescription_dispense' rx.pk %}" data-confirm="Dispense all items, deduct stock and add to the patient's bill?">{% csrf_token %}<button class="btn btn-primary"><i class="bi bi-bag-check me-1"></i> Dispense & bill</button></form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+</div></div>
+{% endblock %}

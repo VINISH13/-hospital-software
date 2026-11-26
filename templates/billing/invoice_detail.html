@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}{{ inv.number }}{% endblock %}
+{% block page_title %}Invoice {{ inv.number }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card mb-3">
+      <div class="card-header"><span>{{ inv.patient.full_name }} · {{ inv.patient.mrn }}</span><span>{% status_badge inv.status inv.get_status_display %} {% status_badge inv.payment_status %}</span></div>
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>Category</th><th>Description</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Amount</th>{% if item_form %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for i in items %}<tr><td><span class="badge badge-soft-secondary">{{ i.get_category_display }}</span></td><td>{{ i.description }}</td><td class="text-end">{{ i.quantity }}</td><td class="text-end">{{ i.unit_price|money }}</td><td class="text-end">{{ i.amount|money }}</td>
+          {% if item_form %}<td class="text-end"><form method="post" action="{% url 'billing:invoice_action' inv.pk 'remove_item' %}" data-confirm="Remove this item?">{% csrf_token %}<input type="hidden" name="item" value="{{ i.pk }}"><button class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button></form></td>{% endif %}</tr>
+        {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No charges yet. Charges from consultations, pharmacy, lab and room stays are added automatically.</td></tr>{% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end">{{ inv.subtotal|money }}</td>{% if item_form %}<td></td>{% endif %}</tr>
+          {% if inv.discount %}<tr><td colspan="4" class="text-end">Discount</td><td class="text-end text-success">− {{ inv.discount|money }}</td>{% if item_form %}<td></td>{% endif %}</tr>{% endif %}
+          <tr class="fw-bold"><td colspan="4" class="text-end">Total</td><td class="text-end">{{ inv.total|money }}</td>{% if item_form %}<td></td>{% endif %}</tr>
+          <tr><td colspan="4" class="text-end">Paid</td><td class="text-end text-success">{{ inv.amount_paid|money }}</td>{% if item_form %}<td></td>{% endif %}</tr>
+          <tr class="fw-bold fs-6"><td colspan="4" class="text-end">Balance due</td><td class="text-end {% if inv.balance > 0 %}text-danger{% endif %}">{{ inv.balance|money }}</td>{% if item_form %}<td></td>{% endif %}</tr>
+        </tfoot>
+      </table></div>
+    </div>
+    {% if item_form %}
+    <div class="card mb-3"><div class="card-header">Add charge</div><div class="card-body">
+      <form method="post" action="{% url 'billing:invoice_action' inv.pk 'add_item' %}" class="row g-2 align-items-end">{% csrf_token %}
+        <div class="col-md-3"><label class="form-label">Category</label>{{ item_form.category }}</div>
+        <div class="col-md-4"><label class="form-label">Description</label>{{ item_form.description }}</div>
+        <div class="col-md-2"><label class="form-label">Qty</label>{{ item_form.quantity }}</div>
+        <div class="col-md-2"><label class="form-label">Rate</label>{{ item_form.unit_price }}</div>
+        <div class="col-md-1"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i></button></div>
+      </form>
+    </div></div>
+    {% endif %}
+    <div class="card"><div class="card-header">Payments</div>
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Reference</th><th>Received by</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>{% for p in payments %}<tr><td class="fw-semibold">{{ p.receipt_number }}</td><td>{{ p.paid_at|date:"d M Y H:i" }}</td><td>{{ p.get_method_display }}</td><td class="small">{{ p.reference }}</td><td class="small">{{ p.received_by|default:"" }}</td><td class="text-end text-success fw-semibold">{{ p.amount|money }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">No payments recorded.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card mb-3"><div class="card-body text-center">
+      <div class="text-muted small">Balance due</div>
+      <div class="display-6 fw-bold {% if inv.balance > 0 %}text-danger{% else %}text-success{% endif %}">{{ inv.balance|money }}</div>
+      <div class="small text-muted mt-1">Created {{ inv.created_at|date:"d M Y" }}{% if inv.issued_at %} · issued {{ inv.issued_at|date:"d M Y" }}{% endif %}</div>
+      <a href="{% url 'billing:invoice_print' inv.pk %}" target="_blank" class="btn btn-outline-primary w-100 mt-3"><i class="bi bi-printer me-1"></i> Print invoice</a>
+    </div></div>
+    {% if payment_form %}
+    <div class="card mb-3"><div class="card-header">Record payment</div><div class="card-body">
+      <form method="post" action="{% url 'billing:invoice_action' inv.pk 'pay' %}" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" with form=payment_form %}
+        <button class="btn btn-success w-100 mt-3"><i class="bi bi-cash me-1"></i> Receive payment</button>
+      </form>
+    </div></div>
+    {% endif %}
+    {% if discount_form %}
+    <div class="card mb-3"><div class="card-header">Discount & notes</div><div class="card-body">
+      <form method="post" action="{% url 'billing:invoice_action' inv.pk 'discount' %}" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" with form=discount_form %}
+        <button class="btn btn-light w-100 mt-3">Apply</button>
+      </form>
+    </div></div>
+    {% endif %}
+    {% if staff %}
+    <div class="d-grid gap-2">
+      {% if inv.status == 'open' %}<form method="post" action="{% url 'billing:invoice_action' inv.pk 'issue' %}" data-confirm="Finalise this invoice? No more charges can be added.">{% csrf_token %}<button class="btn btn-primary w-100"><i class="bi bi-send me-1"></i> Finalise & issue</button></form>{% endif %}
+      {% if inv.status != 'cancelled' and not inv.amount_paid %}<form method="post" action="{% url 'billing:invoice_action' inv.pk 'cancel' %}" data-confirm="Cancel this invoice?">{% csrf_token %}<button class="btn btn-outline-danger w-100">Cancel invoice</button></form>{% endif %}
+      <a href="{% url 'patients:detail' inv.patient_id %}" class="btn btn-light">Patient record</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

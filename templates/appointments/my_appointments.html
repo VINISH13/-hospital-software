@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}My appointments{% endblock %}
+{% block page_title %}My appointments{% endblock %}
+{% block content %}
+<div class="page-head"><h2>Upcoming</h2><a href="{% url 'appointments:book' %}" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i> Book appointment</a></div>
+<div class="row g-3 mb-4">
+{% for a in upcoming %}
+  <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between mb-2"><span class="fw-bold fs-5">{{ a.date|date:"D, d M" }}</span>{% status_badge a.status a.get_status_display %}</div>
+    <div><i class="bi bi-clock me-1"></i>{{ a.time|time:"H:i" }} · Token <strong>#{{ a.token_number }}</strong></div>
+    <div class="text-muted"><i class="bi bi-person-badge me-1"></i>{{ a.doctor }}{% if a.doctor.doctor_profile %} · {{ a.doctor.doctor_profile.specialization }}{% endif %}</div>
+    {% if a.reason %}<div class="small text-muted mt-1">{{ a.reason }}</div>{% endif %}
+    {% if a.status == 'scheduled' %}
+    <form method="post" action="{% url 'appointments:action' a.pk 'cancel' %}" class="mt-3" data-confirm="Cancel this appointment?">{% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'appointments:my' %}"><button class="btn btn-sm btn-outline-danger">Cancel appointment</button></form>
+    {% endif %}
+  </div></div></div>
+{% empty %}
+  <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-calendar-heart"></i>No upcoming appointments.</div></div></div>
+{% endfor %}
+</div>
+<h2 class="fs-5 fw-bold mb-3">History</h2>
+<div class="card"><div class="table-responsive"><table class="table">
+  <thead><tr><th>Date</th><th>Doctor</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for a in past %}<tr><td>{{ a.date|date:"d M Y" }} {{ a.time|time:"H:i" }}</td><td>{{ a.doctor }}</td><td>{% status_badge a.status a.get_status_display %}</td>
+    <td class="text-end">{% if a.consultation %}<a href="{% url 'clinical:consultation_detail' a.consultation.pk %}" class="btn btn-sm btn-light">Visit summary</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-muted text-center py-4">No past visits.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

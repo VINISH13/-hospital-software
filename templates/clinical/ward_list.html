@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Wards & beds{% endblock %}
+{% block page_title %}Wards & bed occupancy{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="d-flex gap-3 small"><span><span class="badge badge-soft-success">■</span> Available</span><span><span class="badge badge-soft-danger">■</span> Occupied</span><span><span class="badge badge-soft-secondary">■</span> Maintenance</span></div>
+  {% if user.is_hospital_admin %}<a href="{% url 'clinical:ward_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add ward</a>{% endif %}
+</div>
+{% for w in wards %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span>{{ w.name }} <span class="text-muted fw-normal small">· {{ w.get_ward_type_display }}{% if w.floor %} · Floor {{ w.floor }}{% endif %} · {{ w.daily_charge|money }}/day</span></span>
+    <span class="d-flex align-items-center gap-2">
+      <span class="small text-muted">{{ w.free }} free / {{ w.total }}</span>
+      {% if user.is_hospital_admin %}
+        <a href="{% url 'clinical:ward_update' w.pk %}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{% url 'clinical:bed_add' w.pk %}" class="d-flex gap-1">{% csrf_token %}<input name="number" class="form-control form-control-sm" style="width:90px" placeholder="Bed no."><button class="btn btn-sm btn-light"><i class="bi bi-plus"></i></button></form>
+      {% endif %}
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="meter mb-3"><span style="width:{% widthratio w.occupied w.total|default:1 100 %}%"></span></div>
+    <div class="bed-grid">
+    {% for b in w.beds.all %}
+      <div class="bed {{ b.status }}">
+        <div class="d-flex justify-content-between"><strong>{{ b.number }}</strong>
+          {% if b.status != 'occupied' and user.role == 'nurse' or b.status != 'occupied' and user.is_hospital_admin %}
+          <form method="post" action="{% url 'clinical:bed_toggle' b.pk %}">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-muted" title="Toggle maintenance"><i class="bi bi-tools"></i></button></form>{% endif %}
+        </div>
+        {% if b.current %}<a href="{% url 'clinical:admission_detail' b.current.pk %}" class="d-block text-truncate">{{ b.current.patient.full_name }}</a>
+        {% else %}<span class="text-muted">{{ b.get_status_display }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="card"><div class="empty"><i class="bi bi-door-open"></i>No wards configured.</div></div>
+{% endfor %}
+{% endblock %}

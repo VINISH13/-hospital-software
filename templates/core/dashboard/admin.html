@@ -1,0 +1,22 @@
+<div class="row g-3">
+  <div class="col-xl-8">{% include "core/dashboard/_trend.html" %}</div>
+  <div class="col-xl-4">{% include "core/dashboard/_beds.html" %}</div>
+  <div class="col-xl-4">{% include "core/dashboard/_status.html" %}</div>
+  <div class="col-xl-8">{% include "core/dashboard/_doctors.html" %}</div>
+  <div class="col-xl-8" id="panel-today" data-live-panel>{% include "core/dashboard/_appointments.html" %}</div>
+  <div class="col-xl-4">{% include "core/dashboard/_admissions.html" %}</div>
+  <div class="col-lg-4">{% include "core/dashboard/_low_stock.html" %}</div>
+  <div class="col-lg-4">{% include "core/dashboard/_payments.html" %}</div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><span><i class="bi bi-person-plus me-2 text-primary"></i>Newest patients</span><a href="{% url 'patients:list' %}" class="small">All patients</a></div>
+      <ul class="list-group list-group-flush">
+      {% for p in new_patients %}
+        <a href="{% url 'patients:detail' p.pk %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+          <span class="avatar avatar-soft">{{ p.first_name|first }}{{ p.last_name|first }}</span>
+          <span class="flex-grow-1">{{ p.full_name }}<br><small class="text-muted">{{ p.mrn }}</small></span></a>
+      {% empty %}<li class="list-group-item text-muted">No patients yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>

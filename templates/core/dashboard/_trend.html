@@ -1,0 +1,31 @@
+<div class="card h-100" id="panel-trend" data-live-panel>
+  <div class="card-header">
+    <span><i class="bi bi-bar-chart-line me-2 text-primary"></i>{% if dash_role == 'doctor' %}My appointments{% else %}Appointments{% endif %} <span class="text-muted fw-normal small">· last 7 days &amp; next 6</span></span>
+    <span class="chart-key"><span class="key-swatch"></span>Past <span class="key-swatch future ms-2"></span>Booked ahead</span>
+  </div>
+  <div class="card-body">
+    <div class="d-flex align-items-baseline gap-2 mb-3">
+      <span class="hero-number">{{ trend_past_total }}</span><span class="text-muted small">visits in the last 7 days</span>
+    </div>
+    <div class="vchart" role="img" aria-label="Daily appointment counts">
+      <div class="vchart-axis"><span>{{ trend_scale }}</span><span>{{ trend_mid }}</span><span>0</span></div>
+      <div class="vchart-plot">
+        <div class="vchart-grid"><i style="bottom:100%"></i><i style="bottom:50%"></i><i style="bottom:0"></i></div>
+        {% for d in trend %}
+        <div class="vbar-col{% if d.is_today %} is-today{% endif %}{% if d.future %} is-future{% endif %}" tabindex="0">
+          <div class="vbar-track">
+            {% if d.is_today %}<span class="vbar-label" style="--h:{{ d.pct }}%">{{ d.count }}</span>{% endif %}
+            <div class="vbar" style="height:{{ d.pct }}%"></div>
+          </div>
+          <div class="vbar-x">{% if d.is_today %}Today{% else %}{{ d.date|date:"D" }}<small>{{ d.date|date:"j" }}</small>{% endif %}</div>
+          <div class="vtip"><strong>{{ d.count }}</strong> appointment{{ d.count|pluralize }}<br><span>{{ d.date|date:"D, j M" }}</span></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <details class="mt-3 small"><summary class="text-muted">View as table</summary>
+      <table class="table table-sm mt-2"><thead><tr><th>Date</th><th class="text-end">Appointments</th></tr></thead>
+        <tbody>{% for d in trend %}<tr><td>{{ d.date|date:"D, j M" }}{% if d.is_today %} (today){% endif %}</td><td class="text-end">{{ d.count }}</td></tr>{% endfor %}</tbody></table>
+    </details>
+  </div>
+</div>

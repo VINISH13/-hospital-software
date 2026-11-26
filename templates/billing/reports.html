@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Financial reports{% endblock %}
+{% block page_title %}Financial reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <form class="filter-bar" method="get">
+    <input type="date" class="form-control" name="start" value="{{ start|date:'Y-m-d' }}"><span class="text-muted">to</span>
+    <input type="date" class="form-control" name="end" value="{{ end|date:'Y-m-d' }}"><button class="btn btn-primary">Apply</button>
+  </form>
+  <div class="d-flex gap-1">{% for label, s, e in quick_ranges %}<a class="btn btn-sm btn-light" href="?start={{ s|date:'Y-m-d' }}&end={{ e|date:'Y-m-d' }}">{{ label }}</a>{% endfor %}</div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-card"><span class="stat-icon tone-primary"><i class="bi bi-receipt"></i></span><div><div class="stat-value">{{ billed|money }}</div><div class="stat-label">Billed in period</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><span class="stat-icon tone-success"><i class="bi bi-cash-stack"></i></span><div><div class="stat-value">{{ collected|money }}</div><div class="stat-label">Collected in period</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><span class="stat-icon tone-danger"><i class="bi bi-hourglass"></i></span><div><div class="stat-value">{{ outstanding|money }}</div><div class="stat-label">Total outstanding (all time)</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Revenue by service</div><div class="card-body">
+    {% for r in by_category %}
+      <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>{{ r.label }} <span class="text-muted">({{ r.count }} items)</span></span><strong>{{ r.total|money }}</strong></div><div class="meter"><span style="width:{{ r.pct }}%"></span></div></div>
+    {% empty %}<div class="text-muted">No charges in this period.</div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Collections by payment method</div><div class="card-body">
+    {% for r in by_method %}
+      <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>{{ r.label }} <span class="text-muted">({{ r.count }})</span></span><strong>{{ r.total|money }}</strong></div><div class="meter"><span style="width:{{ r.pct }}%"></span></div></div>
+    {% empty %}<div class="text-muted">No payments in this period.</div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Daily collections</div><div class="card-body">
+    {% for r in daily %}
+      <div class="mb-2 d-flex align-items-center gap-2 small"><span style="width:70px">{{ r.day|date:"d M" }}</span><div class="meter flex-grow-1"><span style="width:{{ r.pct }}%"></span></div><strong style="width:110px" class="text-end">{{ r.total|money }}</strong></div>
+    {% empty %}<div class="text-muted">No collections.</div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Recent payments</div>
+    <div class="table-responsive"><table class="table table-sm">
+      <thead><tr><th>Receipt</th><th>Patient</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
+      <tbody>{% for p in recent_payments %}<tr><td><a href="{% url 'billing:invoice_detail' p.invoice_id %}">{{ p.receipt_number }}</a></td><td>{{ p.invoice.patient.full_name }}</td><td>{{ p.get_method_display }}</td><td class="text-end">{{ p.amount|money }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted text-center py-3">None.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+</div>
+{% endblock %}

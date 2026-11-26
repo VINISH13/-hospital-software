@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}{{ o.code }}{% endblock %}
+{% block page_title %}{{ o.code }} · {{ o.test.name }}{% endblock %}
+{% block content %}
+<div class="row g-3 justify-content-center">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><span>Order details</span>{% status_badge o.status o.get_status_display %}</div><div class="card-body"><dl class="kv mb-0">
+      <dt>Patient</dt><dd>{{ o.patient.full_name }} · {{ o.patient.mrn }}{% if o.patient.age is not None %} · {{ o.patient.age }}y {{ o.patient.get_gender_display }}{% endif %}</dd>
+      <dt>Test</dt><dd>{{ o.test.name }} ({{ o.test.code }}) · {{ o.test.sample_type }}</dd>
+      <dt>Priority</dt><dd>{% status_badge o.priority o.get_priority_display %}</dd>
+      <dt>Ordered by</dt><dd>{{ o.ordered_by }} · {{ o.created_at|date:"d M Y, H:i" }}</dd>
+      {% if o.clinical_notes %}<dt>Clinical notes</dt><dd>{{ o.clinical_notes }}</dd>{% endif %}
+      {% if o.sample_collected_at %}<dt>Sample collected</dt><dd>{{ o.sample_collected_at|date:"d M Y, H:i" }}</dd>{% endif %}
+      {% if o.technician %}<dt>Technician</dt><dd class="mb-0">{{ o.technician }}</dd>{% endif %}
+    </dl></div></div>
+  </div>
+  <div class="col-lg-7">
+    {% if o.status == 'completed' %}
+    <div class="card {% if o.is_abnormal %}border-danger{% endif %}"><div class="card-header"><span>Result</span><span class="small text-muted">Reported {{ o.completed_at|date:"d M Y, H:i" }}</span></div><div class="card-body">
+      <div class="display-6 fw-bold {% if o.is_abnormal %}text-danger{% endif %}">{{ o.result_value }} <span class="fs-5 text-muted">{{ o.test.unit }}</span></div>
+      {% if o.test.normal_range %}<div class="text-muted">Reference range: {{ o.test.normal_range }} {{ o.test.unit }}</div>{% endif %}
+      {% if o.is_abnormal %}<span class="badge badge-soft-danger mt-2">Outside normal range</span>{% endif %}
+      {% if o.result_notes %}<hr><div>{{ o.result_notes|linebreaksbr }}</div>{% endif %}
+      <button class="btn btn-outline-primary btn-sm mt-3 no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print report</button>
+    </div></div>
+    {% elif form %}
+    <div class="card"><div class="card-header">Workflow</div><div class="card-body">
+      <div class="d-flex gap-2 mb-3">
+        {% if o.status == 'ordered' %}<form method="post" action="{% url 'laboratory:order_action' o.pk 'collect' %}">{% csrf_token %}<button class="btn btn-primary"><i class="bi bi-droplet me-1"></i> Mark sample collected</button></form>{% endif %}
+        {% if o.status == 'sample_collected' %}<form method="post" action="{% url 'laboratory:order_action' o.pk 'process' %}">{% csrf_token %}<button class="btn btn-outline-primary"><i class="bi bi-gear me-1"></i> Start processing</button></form>{% endif %}
+        {% if o.status != 'cancelled' %}<form method="post" action="{% url 'laboratory:order_action' o.pk 'cancel' %}" data-confirm="Cancel this order?">{% csrf_token %}<button class="btn btn-outline-danger">Cancel order</button></form>{% endif %}
+      </div>
+      {% if o.status == 'sample_collected' or o.status == 'processing' %}
+      <form method="post" action="{% url 'laboratory:order_action' o.pk 'result' %}" novalidate>{% csrf_token %}
+        <h6>Enter result {% if o.test.normal_range %}<small class="text-muted">(normal: {{ o.test.normal_range }} {{ o.test.unit }})</small>{% endif %}</h6>
+        {% include "partials/form_fields.html" %}
+        <button class="btn btn-success mt-3"><i class="bi bi-send-check me-1"></i> Publish result</button>
+      </form>
+      {% endif %}
+    </div></div>
+    {% else %}
+    <div class="card"><div class="empty"><i class="bi bi-hourglass-split"></i>Result pending ({{ o.get_status_display }}).</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load hms_tags %}
+<div class="row g-3">
+  <div class="col-xl-8">{% include "core/dashboard/_trend.html" %}</div>
+  <div class="col-xl-4">{% include "core/dashboard/_status.html" %}</div>
+  <div class="col-xl-8" id="panel-today" data-live-panel>{% include "core/dashboard/_appointments.html" with appt_title="My OPD list today" %}</div>
+  <div class="col-xl-4">{% include "core/dashboard/_admissions.html" with adm_title="My inpatients" %}</div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><span><i class="bi bi-clipboard2-pulse me-2 text-primary"></i>Latest lab results for my patients</span><a href="{% url 'laboratory:order_list' %}?status=completed" class="small">All results</a></div>
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>Patient</th><th>Test</th><th>Result</th><th>Reported</th><th></th></tr></thead>
+        <tbody>
+        {% for o in lab_results %}
+          <tr class="{% if o.is_abnormal %}table-danger{% endif %}">
+            <td>{{ o.patient.full_name }}</td><td>{{ o.test.name }}</td>
+            <td class="fw-semibold">{{ o.result_value }} {{ o.test.unit }}{% if o.is_abnormal %} <span class="badge badge-soft-danger">Abnormal</span>{% endif %}</td>
+            <td class="small text-muted">{{ o.completed_at|timesince }} ago</td>
+            <td class="text-end"><a href="{% url 'laboratory:order_detail' o.pk %}" class="btn btn-sm btn-light">Open</a></td>
+          </tr>
+        {% empty %}<tr><td colspan="5"><div class="empty"><i class="bi bi-clipboard"></i>No results yet.</div></td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>

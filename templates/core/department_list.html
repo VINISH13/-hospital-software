@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Departments{% endblock %}
+{% block page_title %}Departments{% endblock %}
+{% block content %}
+<div class="page-head"><span class="text-muted">Clinical and administrative departments used for doctors and appointments.</span>
+  <a href="{% url 'core:department_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add department</a></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Name</th><th>Description</th><th>Doctors</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for d in departments %}
+    <tr><td class="fw-semibold">{{ d.name }}</td><td class="text-muted small">{{ d.description|truncatechars:80 }}</td>
+      <td>{{ d.doctors.count }}</td>
+      <td>{% if d.is_active %}{% status_badge 'active' 'Active' %}{% else %}{% status_badge 'inactive' 'Inactive' %}{% endif %}</td>
+      <td class="text-end"><a href="{% url 'core:department_update' d.pk %}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a></td></tr>
+  {% empty %}<tr><td colspan="5"><div class="empty"><i class="bi bi-diagram-3"></i>No departments yet.</div></td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

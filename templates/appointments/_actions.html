@@ -1,0 +1,29 @@
+{% with s=a.status is_admin=user.is_hospital_admin %}
+<div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+  {% if s == 'scheduled' and user.role in 'receptionist,nurse' or s == 'scheduled' and is_admin %}
+    <form method="post" action="{% url 'appointments:action' a.pk 'check_in' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><button class="btn btn-sm btn-primary">Check in</button></form>
+  {% endif %}
+  {% if s == 'checked_in' and user.role in 'nurse,doctor' %}
+    <a class="btn btn-sm btn-light" href="{% url 'clinical:vitals_create' a.patient_id %}?appointment={{ a.pk }}"><i class="bi bi-heart-pulse"></i> Vitals</a>
+  {% endif %}
+  {% if user.role == 'doctor' and a.doctor_id == user.pk %}
+    {% if s == 'scheduled' or s == 'checked_in' %}
+      <form method="post" action="{% url 'appointments:action' a.pk 'start' %}">{% csrf_token %}<button class="btn btn-sm btn-primary"><i class="bi bi-play-fill"></i> Start</button></form>
+    {% elif s == 'in_consultation' %}
+      <a class="btn btn-sm btn-warning" href="{% url 'clinical:consultation_create' a.patient_id %}?appointment={{ a.pk }}">Continue</a>
+    {% endif %}
+  {% endif %}
+  {% if s == 'completed' and a.consultation %}
+    <a class="btn btn-sm btn-light" href="{% url 'clinical:consultation_detail' a.consultation.pk %}">Notes</a>
+  {% endif %}
+  {% if s == 'scheduled' %}
+    <div class="dropdown">
+      <button class="btn btn-sm btn-light" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <form method="post" action="{% url 'appointments:action' a.pk 'no_show' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><button class="dropdown-item">Mark no-show</button></form>
+        <form method="post" action="{% url 'appointments:action' a.pk 'cancel' %}" data-confirm="Cancel this appointment?">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><button class="dropdown-item text-danger">Cancel</button></form>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endwith %}

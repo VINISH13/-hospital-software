@@ -1,0 +1,48 @@
+{% load hms_tags %}
+{% if not patient %}
+<div class="alert alert-warning">Your account is not linked to a patient record yet. Please contact the reception desk.</div>
+{% else %}
+<div class="row g-3">
+  <div class="col-12 d-flex gap-2 flex-wrap">
+    <a href="{% url 'appointments:book' %}" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i> Book appointment</a>
+    <a href="{% url 'patients:my_records' %}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-medical me-1"></i> My medical records</a>
+    <span class="ms-auto text-muted small align-self-center">MRN <strong>{{ patient.mrn }}</strong></span>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Upcoming appointments</div>
+      <ul class="list-group list-group-flush">
+      {% for a in upcoming %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><span class="fw-semibold">{{ a.date|date:"D, d M" }} at {{ a.time|time:"H:i" }}</span><br><small class="text-muted">{{ a.doctor }} · Token #{{ a.token_number }}</small></span>
+          {% status_badge a.status a.get_status_display %}
+        </li>
+      {% empty %}<li class="list-group-item"><div class="empty"><i class="bi bi-calendar"></i>No upcoming visits.</div></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Recent lab results</div>
+      <ul class="list-group list-group-flush">
+      {% for o in results %}
+        <a href="{% url 'laboratory:order_detail' o.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+          <span>{{ o.test.name }}<br><small class="text-muted">{{ o.completed_at|date:"d M Y" }}</small></span>
+          <span class="fw-semibold">{{ o.result_value }} {{ o.test.unit }}</span>
+        </a>
+      {% empty %}<li class="list-group-item"><div class="empty"><i class="bi bi-clipboard"></i>No results yet.</div></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% if bills %}
+  <div class="col-12">
+    <div class="card"><div class="card-header">Bills due</div>
+      <ul class="list-group list-group-flush">
+      {% for inv in bills %}
+        <a href="{% url 'billing:invoice_detail' inv.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+          <span>{{ inv.number }} · {{ inv.created_at|date:"d M Y" }}</span><span class="fw-semibold text-danger">{{ inv.balance|money }}</span></a>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}

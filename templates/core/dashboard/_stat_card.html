@@ -1,0 +1,10 @@
+<div class="col-sm-6 {{ stat_col }}">
+  <{% if s.link %}a href="{{ s.link }}"{% else %}div{% endif %} class="card stat-card">
+    <span class="stat-icon tone-{{ s.tone }}"><i class="bi {{ s.icon }}"></i></span>
+    <div class="flex-grow-1">
+      <div class="stat-label">{{ s.label }}</div>
+      <div class="stat-value" data-stat="{{ s.key }}"{% if live_src %} data-stat-src="{{ live_src }}"{% endif %}>{{ s.value }}</div>
+    </div>
+    {% if s.link %}<i class="bi bi-arrow-up-right stat-go"></i>{% endif %}
+  </{% if s.link %}a{% else %}div{% endif %}>
+</div>

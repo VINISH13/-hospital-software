@@ -1,0 +1,18 @@
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card h-100">
+      <div class="card-header"><span><i class="bi bi-capsule me-2 text-primary"></i>Prescriptions to dispense</span><a href="{% url 'pharmacy:prescription_list' %}" class="small">Queue</a></div>
+      <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Rx</th><th>Patient</th><th>Doctor</th><th>Received</th><th></th></tr></thead>
+        <tbody>
+        {% for rx in prescriptions %}
+          <tr><td class="fw-semibold">{{ rx.code }}</td><td>{{ rx.patient.full_name }}</td><td class="small">{{ rx.doctor }}</td>
+            <td class="small text-muted">{{ rx.created_at|timesince }} ago</td>
+            <td class="text-end"><a href="{% url 'pharmacy:prescription_detail' rx.pk %}" class="btn btn-sm btn-primary">Dispense</a></td></tr>
+        {% empty %}<tr><td colspan="5"><div class="empty"><i class="bi bi-bag-check"></i>All prescriptions dispensed.</div></td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-4">{% include "core/dashboard/_low_stock.html" %}</div>
+</div>

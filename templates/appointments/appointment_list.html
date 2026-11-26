@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <form class="filter-bar" method="get">
+    <input type="date" class="form-control" name="date" value="{{ selected_date|date:'Y-m-d' }}" onchange="this.form.submit()">
+    <select class="form-select" name="doctor" onchange="this.form.submit()">
+      <option value="">All doctors</option>
+      {% for d in doctors %}<option value="{{ d.pk }}" {% if doctor_id == d.pk|stringformat:'s' %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+    <select class="form-select" name="status" onchange="this.form.submit()">
+      <option value="">Any status</option>
+      {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+  </form>
+  <div class="d-flex gap-2">
+    <a href="{% url 'appointments:queue' %}" class="btn btn-light"><i class="bi bi-display me-1"></i> Live queue</a>
+    <a href="{% url 'appointments:create' %}" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i> Book</a>
+  </div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Token</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td class="fw-bold fs-6">#{{ a.token_number }}</td>
+      <td>{{ a.time|time:"H:i" }}</td>
+      <td><a href="{% url 'patients:detail' a.patient_id %}" class="fw-semibold text-body">{{ a.patient.full_name }}</a><div class="small text-muted">{{ a.patient.mrn }} · {{ a.patient.phone }}</div></td>
+      <td class="small">{{ a.doctor }}</td>
+      <td class="small text-muted">{{ a.reason|truncatechars:40 }}</td>
+      <td>{% status_badge a.status a.get_status_display %}</td>
+      <td class="text-end">{% include "appointments/_actions.html" with next=request.get_full_path %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7"><div class="empty"><i class="bi bi-calendar"></i>No appointments for {{ selected_date|date:"d M Y" }}.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

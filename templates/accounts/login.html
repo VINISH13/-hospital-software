@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block public %}
+<div class="auth-wrap">
+  <section class="auth-side">
+    <div class="d-flex align-items-center gap-2">
+      <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+      <strong class="text-white fs-5">{{ HOSPITAL_NAME }}</strong>
+    </div>
+    <div>
+      <h2 class="mb-3">One platform for the<br>entire patient journey.</h2>
+      <p class="mb-4 opacity-75">Registration, OPD, IPD, pharmacy, laboratory and billing, connected in real time.</p>
+      <div class="auth-feature"><i class="bi bi-lightning-charge"></i><div><strong class="text-white">Live operations</strong><br><small>Instant alerts across departments as work moves forward.</small></div></div>
+      <div class="auth-feature"><i class="bi bi-shield-lock"></i><div><strong class="text-white">Secure by design</strong><br><small>Role-based access, login lockout and full audit trail.</small></div></div>
+      <div class="auth-feature"><i class="bi bi-puzzle"></i><div><strong class="text-white">Modular</strong><br><small>Add new hospital modules without touching the core.</small></div></div>
+    </div>
+    <small class="opacity-50">© {% now "Y" %} {{ HOSPITAL_NAME }}</small>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card">
+      <h3 class="fw-bold mb-1">Welcome back</h3>
+      <p class="text-muted mb-4">Sign in to continue to your workspace.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="id_username">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="id_password">Password</label>
+          {{ form.password }}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary w-100 py-2">Sign in</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

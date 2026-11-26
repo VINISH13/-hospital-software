@@ -1,0 +1,19 @@
+<div class="card h-100" id="panel-status" data-live-panel>
+  <div class="card-header"><span><i class="bi bi-activity me-2 text-primary"></i>Today's flow</span><span class="text-muted small">{{ today_total }} appointment{{ today_total|pluralize }}</span></div>
+  <div class="card-body">
+    {% if today_total %}
+    <div class="stackbar mb-3" role="img" aria-label="Today's appointments by status">
+      {% for r in status_rows %}{% if r.count %}<span class="seg seg-{{ r.tone }}" style="flex:{{ r.count }}" title="{{ r.label }}: {{ r.count }}"></span>{% endif %}{% endfor %}
+    </div>
+    {% endif %}
+    <ul class="flow-list">
+      {% for r in status_rows %}
+      <li class="{% if not r.count %}is-zero{% endif %}">
+        <span class="flow-icon tone-{{ r.tone }}"><i class="bi {{ r.icon }}"></i></span>
+        <span class="flex-grow-1">{{ r.label }}</span>
+        <strong>{{ r.count }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<div class="card h-100" id="panel-beds" data-live-panel>
+  <div class="card-header"><span><i class="bi bi-door-open me-2 text-primary"></i>Bed occupancy</span><a href="{% url 'clinical:ward_list' %}" class="small">Bed board</a></div>
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-4 mb-3">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6aa88f"/><stop offset="1" stop-color="#174f3d"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="52" class="ring-track"/>
+          <circle cx="60" cy="60" r="52" class="ring-arc" stroke-dasharray="{{ ring_dash }} {{ ring_c }}"/>
+        </svg>
+        <div class="ring-center"><strong>{{ occ_pct }}%</strong><span>occupied</span></div>
+      </div>
+      <dl class="ring-legend">
+        <div><dt><span class="dot dot-violet"></span>Occupied</dt><dd>{{ beds.occupied }}</dd></div>
+        <div><dt><span class="dot dot-green"></span>Available</dt><dd>{{ beds.available }}</dd></div>
+        <div><dt><span class="dot dot-gray"></span>Maintenance</dt><dd>{{ beds.maintenance }}</dd></div>
+        <div><dt>Total beds</dt><dd>{{ beds.total }}</dd></div>
+      </dl>
+    </div>
+    {% for w in wards %}
+      <div class="mb-2">
+        <div class="d-flex justify-content-between small mb-1"><span>{{ w.name }}</span><span class="text-muted">{{ w.occupied }}/{{ w.total }}</span></div>
+        <div class="meter" title="{{ w.pct }}% occupied"><span style="width:{{ w.pct }}%"></span></div>
+      </div>
+    {% endfor %}
+  </div>
+</div>

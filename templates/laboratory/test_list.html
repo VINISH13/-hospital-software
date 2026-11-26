@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Lab test catalog{% endblock %}
+{% block page_title %}Lab test catalog{% endblock %}
+{% block content %}
+<div class="page-head"><span class="text-muted">Tests available for ordering, with pricing and reference ranges.</span>
+  <a href="{% url 'laboratory:test_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add test</a></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Code</th><th>Test</th><th>Category</th><th>Sample</th><th>Normal range</th><th>TAT</th><th class="text-end">Price</th><th></th></tr></thead>
+  <tbody>{% for t in tests %}<tr class="{% if not t.is_active %}text-muted{% endif %}"><td class="fw-semibold">{{ t.code }}</td><td>{{ t.name }}</td><td class="small">{{ t.category }}</td><td class="small">{{ t.sample_type }}</td>
+    <td class="small">{{ t.normal_range }} {{ t.unit }}</td><td class="small">{{ t.turnaround_hours }}h</td><td class="text-end">{{ t.price|money }}</td>
+    <td class="text-end"><a href="{% url 'laboratory:test_update' t.pk %}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a></td></tr>
+  {% empty %}<tr><td colspan="8"><div class="empty">No tests configured.</div></td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

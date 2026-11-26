@@ -1,0 +1,27 @@
+{% load hms_tags %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ inv.number }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>body{font-size:.9rem;padding:2rem}.brand{color:#0f766e}@media print{.no-print{display:none}body{padding:0}}</style></head>
+<body onload="window.print()">
+<div class="container" style="max-width:820px">
+  <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+    <div><h3 class="brand fw-bold mb-0">{{ HOSPITAL_NAME }}</h3><div class="text-muted">Tax invoice / bill of supply</div></div>
+    <div class="text-end"><h5 class="mb-0">{{ inv.number }}</h5><div>{{ inv.created_at|date:"d M Y" }}</div><div class="text-uppercase small fw-bold">{{ inv.payment_status }}</div></div>
+  </div>
+  <div class="mb-3"><strong>Billed to:</strong> {{ inv.patient.full_name }} · MRN {{ inv.patient.mrn }}<br>{{ inv.patient.phone }} {{ inv.patient.address }} {{ inv.patient.city }}</div>
+  <table class="table table-sm table-bordered">
+    <thead class="table-light"><tr><th>#</th><th>Description</th><th>Category</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td>{{ forloop.counter }}</td><td>{{ i.description }}</td><td>{{ i.get_category_display }}</td><td class="text-end">{{ i.quantity }}</td><td class="text-end">{{ i.unit_price|money }}</td><td class="text-end">{{ i.amount|money }}</td></tr>{% endfor %}</tbody>
+    <tfoot>
+      <tr><td colspan="5" class="text-end">Subtotal</td><td class="text-end">{{ inv.subtotal|money }}</td></tr>
+      {% if inv.discount %}<tr><td colspan="5" class="text-end">Discount</td><td class="text-end">− {{ inv.discount|money }}</td></tr>{% endif %}
+      <tr class="fw-bold"><td colspan="5" class="text-end">Total</td><td class="text-end">{{ inv.total|money }}</td></tr>
+      <tr><td colspan="5" class="text-end">Paid</td><td class="text-end">{{ inv.amount_paid|money }}</td></tr>
+      <tr class="fw-bold"><td colspan="5" class="text-end">Balance due</td><td class="text-end">{{ inv.balance|money }}</td></tr>
+    </tfoot>
+  </table>
+  {% if payments %}<h6>Payments</h6><ul class="small">{% for p in payments %}<li>{{ p.receipt_number }} · {{ p.paid_at|date:"d M Y" }} · {{ p.get_method_display }} · {{ p.amount|money }}</li>{% endfor %}</ul>{% endif %}
+  {% if inv.notes %}<p class="small"><strong>Notes:</strong> {{ inv.notes }}</p>{% endif %}
+  <p class="text-muted small mt-4">This is a computer-generated invoice. Thank you for choosing {{ HOSPITAL_NAME }}.</p>
+  <button class="btn btn-primary no-print" onclick="window.print()">Print</button>
+</div></body></html>

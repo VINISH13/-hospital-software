@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}My profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card text-center"><div class="card-body py-4">
+      <span class="avatar mx-auto mb-3" style="width:72px;height:72px;font-size:1.4rem">{{ user|initials }}</span>
+      <h5 class="mb-0">{{ user }}</h5>
+      <div class="text-muted">{{ user.get_role_display }}</div>
+      <div class="small text-muted mt-2">@{{ user.username }} · joined {{ user.date_joined|date:"M Y" }}</div>
+      <div class="d-grid gap-2 mt-4">
+        <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-primary"><i class="bi bi-key me-1"></i> Change password</a>
+        {% if user.role == 'doctor' %}<a href="{% url 'accounts:doctor_profile' user.pk %}" class="btn btn-light"><i class="bi bi-clock me-1"></i> Availability & fee</a>{% endif %}
+      </div>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card"><div class="card-header">Personal details</div><div class="card-body">
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <div class="text-end mt-4"><button class="btn btn-primary px-4">Save</button></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

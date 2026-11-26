@@ -1,0 +1,81 @@
+{% load hms_tags %}
+<div class="row g-3">
+  <div class="col-xl-8">{% include "core/dashboard/_trend.html" %}</div>
+  <div class="col-xl-4">{% include "core/dashboard/_beds.html" %}</div>
+
+  <div class="col-xl-8" id="panel-today" data-live-panel>{% include "core/dashboard/_appointments.html" %}</div>
+
+  <div class="col-xl-4" id="panel-waiting" data-live-panel>
+    <div class="card h-100">
+      <div class="card-header"><span><i class="bi bi-hourglass-split me-2 text-warning"></i>Patient waiting queue</span>
+        <span class="badge badge-soft-warning">{{ waiting|length }} waiting</span></div>
+      {% if in_consultation %}
+      <div class="px-3 pt-3">
+        <div class="small text-muted fw-semibold mb-2 text-uppercase" style="letter-spacing:.1em;font-size:.68rem">Now consulting</div>
+        {% for a in in_consultation %}
+          <div class="now-row"><span class="token-pill">#{{ a.token_number }}</span><span class="flex-grow-1 text-truncate">{{ a.patient.full_name }}</span><span class="small text-muted text-truncate">{{ a.doctor }}</span></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <ul class="list-group list-group-flush mt-2">
+      {% for a in waiting %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="d-flex align-items-center gap-2 min-w-0">
+            <span class="token-pill">#{{ a.token_number }}</span>
+            <span class="min-w-0"><a href="{% url 'patients:detail' a.patient_id %}" class="fw-semibold text-body d-block text-truncate">{{ a.patient.full_name }}</a><small class="text-muted">{{ a.doctor }}</small></span>
+          </span>
+          <small class="text-muted text-nowrap" title="Checked in at {{ a.checked_in_at|time:'H:i' }}"><i class="bi bi-clock me-1"></i>{{ a.checked_in_at|timesince|default:"just now" }}</small>
+        </li>
+      {% empty %}
+        <li class="list-group-item"><div class="empty"><i class="bi bi-cup-hot"></i>No one is waiting.</div></li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-xl-4">{% include "core/dashboard/_status.html" %}</div>
+  <div class="col-xl-8">{% include "core/dashboard/_doctors.html" %}</div>
+
+  <div class="col-xl-7">
+    <div class="card h-100">
+      <div class="card-header"><span><i class="bi bi-calendar-week me-2 text-primary"></i>Upcoming appointments <span class="text-muted fw-normal small">· next 7 days</span></span>
+        <a href="{% url 'appointments:create' %}" class="small">Book new</a></div>
+      <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Token</th></tr></thead>
+        <tbody>
+        {% for a in upcoming %}
+          <tr>
+            <td class="text-nowrap">{{ a.date|date:"D, d M" }}</td>
+            <td>{{ a.time|time:"H:i" }}</td>
+            <td><a href="{% url 'patients:detail' a.patient_id %}" class="fw-semibold text-body">{{ a.patient.full_name }}</a><div class="small text-muted">{{ a.patient.phone }}</div></td>
+            <td class="small">{{ a.doctor }}</td>
+            <td><span class="token-pill">#{{ a.token_number }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5"><div class="empty"><i class="bi bi-calendar"></i>No upcoming appointments.<br><a href="{% url 'appointments:create' %}" class="btn btn-sm btn-outline-primary mt-3">Book one</a></div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="card h-100">
+      <div class="card-header"><span><i class="bi bi-person-plus me-2 text-primary"></i>Recently registered patients</span>
+        <a href="{% url 'patients:list' %}" class="small">All patients</a></div>
+      <ul class="list-group list-group-flush">
+      {% for p in new_patients %}
+        <li class="list-group-item d-flex align-items-center gap-3">
+          <span class="avatar avatar-soft">{{ p.first_name|first }}{{ p.last_name|first }}</span>
+          <span class="flex-grow-1 min-w-0"><a href="{% url 'patients:detail' p.pk %}" class="fw-semibold text-body d-block text-truncate">{{ p.full_name }}</a>
+            <small class="text-muted">{{ p.mrn }} · {{ p.phone }}</small></span>
+          <small class="text-muted text-nowrap d-none d-md-inline">{{ p.created_at|timesince }} ago</small>
+          <a href="{% url 'appointments:create' %}?patient={{ p.pk }}" class="btn btn-sm btn-light" title="Book appointment"><i class="bi bi-calendar-plus"></i></a>
+        </li>
+      {% empty %}
+        <li class="list-group-item"><div class="empty"><i class="bi bi-people"></i>No patients registered yet.</div></li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}Consultation – {{ patient.full_name }}{% endblock %}
+{% block page_title %}Consultation{% endblock %}
+{% block content %}
+<form method="post" novalidate>{% csrf_token %}
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card mb-3">
+      <div class="card-header"><span>{{ patient.full_name }} <span class="text-muted fw-normal">· {{ patient.mrn }} · {% if patient.age is not None %}{{ patient.age }}y {% endif %}{{ patient.get_gender_display }}</span></span>
+        {% if appointment %}<span class="badge badge-soft-info">Token #{{ appointment.token_number }}</span>{% endif %}</div>
+      <div class="card-body">
+        {% if patient.allergies %}<div class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle me-1"></i><strong>Allergies:</strong> {{ patient.allergies }}</div>{% endif %}
+        {% include "partials/form_fields.html" with form=form %}
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><span><i class="bi bi-capsule me-2 text-primary"></i>Prescription</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-formset-add="rx"><i class="bi bi-plus-lg"></i> Add medicine</button></div>
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}<div class="alert alert-danger m-3">{{ formset.non_form_errors }}</div>{% endif %}
+      <div class="table-responsive"><table class="table table-sm align-top">
+        <thead><tr><th style="min-width:220px">Medicine</th><th>Dosage</th><th>Frequency</th><th style="width:80px">Days</th><th style="width:90px">Qty</th><th>Instructions</th><th></th></tr></thead>
+        <tbody id="rx-rows">
+        {% for f in formset %}
+          <tr>{% for field in f.visible_fields %}<td>{{ field }}{% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>{% endfor %}
+            <td>{% for h in f.hidden_fields %}{{ h }}{% endfor %}<button type="button" class="btn btn-sm btn-light" data-row-clear title="Clear"><i class="bi bi-x"></i></button></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <template id="rx-empty"><tr>{% for field in formset.empty_form.visible_fields %}<td>{{ field }}</td>{% endfor %}<td>{% for h in formset.empty_form.hidden_fields %}{{ h }}{% endfor %}<button type="button" class="btn btn-sm btn-light" data-row-clear><i class="bi bi-x"></i></button></td></tr></template>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span><i class="bi bi-eyedropper me-2 text-primary"></i>Investigations</span></div>
+      <div class="card-body">{% include "partials/form_fields.html" with form=lab_form %}</div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card mb-3"><div class="card-header">Latest vitals</div><div class="card-body">
+      {% if latest_vitals %}{% with v=latest_vitals %}
+        <div class="row g-2 text-center">
+          <div class="col-4"><div class="small text-muted">Temp</div><div class="fw-bold">{{ v.temperature|default:"–" }}</div></div>
+          <div class="col-4"><div class="small text-muted">Pulse</div><div class="fw-bold">{{ v.pulse|default:"–" }}</div></div>
+          <div class="col-4"><div class="small text-muted">BP</div><div class="fw-bold">{{ v.bp|default:"–" }}</div></div>
+          <div class="col-4"><div class="small text-muted">SpO₂</div><div class="fw-bold">{{ v.spo2|default:"–" }}</div></div>
+          <div class="col-4"><div class="small text-muted">Weight</div><div class="fw-bold">{{ v.weight|default:"–" }}</div></div>
+          <div class="col-4"><div class="small text-muted">BMI</div><div class="fw-bold">{{ v.bmi|default:"–" }}</div></div>
+        </div>
+        <div class="mt-2">{% for f in v.alerts %}<span class="badge badge-soft-danger me-1">{{ f }}</span>{% endfor %}</div>
+        <div class="small text-muted mt-2">Recorded {{ v.recorded_at|timesince }} ago</div>
+      {% endwith %}{% else %}<span class="text-muted">No vitals recorded.</span>{% endif %}
+    </div></div>
+    <div class="card mb-3"><div class="card-header">Previous visits</div>
+      <ul class="list-group list-group-flush">{% for c in history %}<li class="list-group-item small"><strong>{{ c.created_at|date:"d M Y" }}</strong> – {{ c.diagnosis|truncatechars:60 }}<div class="text-muted">{{ c.doctor }}</div></li>
+      {% empty %}<li class="list-group-item text-muted small">First visit.</li>{% endfor %}</ul>
+    </div>
+    {% if patient.chronic_conditions %}<div class="card mb-3"><div class="card-body small"><strong>Chronic conditions:</strong> {{ patient.chronic_conditions }}</div></div>{% endif %}
+    <div class="d-grid gap-2 position-sticky" style="top:90px">
+      <button class="btn btn-primary btn-lg"><i class="bi bi-check2-circle me-1"></i> Save & complete visit</button>
+      <a href="{% url 'patients:detail' patient.pk %}" class="btn btn-light">Cancel</a>
+    </div>
+  </div>
+</div>
+</form>
+{% endblock %}

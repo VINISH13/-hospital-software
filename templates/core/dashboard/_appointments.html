@@ -1,0 +1,24 @@
+{% load hms_tags %}
+<div class="card h-100">
+  <div class="card-header"><span><i class="bi bi-calendar2-check me-2 text-primary"></i>{{ appt_title|default:"Today's appointments" }}</span>
+    <a href="{% url 'appointments:list' %}" class="small">View all</a></div>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>#</th><th>Time</th><th>Patient</th>{% if dash_role != 'doctor' %}<th>Doctor</th>{% endif %}<th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for a in appointments %}
+        <tr>
+          <td class="fw-bold">{{ a.token_number }}</td>
+          <td>{{ a.time|time:"H:i" }}</td>
+          <td><a href="{% url 'patients:detail' a.patient_id %}" class="fw-semibold text-body">{{ a.patient.full_name }}</a><div class="small text-muted">{{ a.patient.mrn }}</div></td>
+          {% if dash_role != 'doctor' %}<td class="small">{{ a.doctor }}</td>{% endif %}
+          <td>{% status_badge a.status a.get_status_display %}</td>
+          <td class="text-end">{% include "appointments/_actions.html" with next=request.path %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6"><div class="empty"><i class="bi bi-calendar"></i>Nothing scheduled.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block page_title %}Patients{% endblock %}
+{% block content %}
+<div class="page-head">
+  <form class="filter-bar" method="get">
+    <input class="form-control" style="min-width:300px" name="q" value="{{ request.GET.q }}" placeholder="Search by name, MRN, phone or email" autofocus>
+    <button class="btn btn-light"><i class="bi bi-search"></i></button>
+  </form>
+  {% if user.role in 'receptionist,doctor,nurse' or user.is_hospital_admin %}
+  <a href="{% url 'patients:create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Register patient</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>MRN</th><th>Name</th><th>Age / Sex</th><th>Blood</th><th>Phone</th><th>Registered</th><th></th></tr></thead>
+    <tbody>
+    {% for p in object_list %}
+      <tr>
+        <td class="fw-semibold">{{ p.mrn }}</td>
+        <td><a href="{% url 'patients:detail' p.pk %}" class="fw-semibold text-body">{{ p.full_name }}</a>{% if p.allergies %} <i class="bi bi-exclamation-triangle-fill text-danger" title="Allergies: {{ p.allergies }}"></i>{% endif %}</td>
+        <td>{{ p.age|default:"—" }}{% if p.age is not None %}y{% endif %} / {{ p.get_gender_display }}</td>
+        <td>{{ p.blood_group|default:"—" }}</td>
+        <td>{{ p.phone }}</td>
+        <td class="small text-muted">{{ p.created_at|date:"d M Y" }}</td>
+        <td class="text-end"><a href="{% url 'patients:detail' p.pk %}" class="btn btn-sm btn-light">Open</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7"><div class="empty"><i class="bi bi-people"></i>No patients found.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

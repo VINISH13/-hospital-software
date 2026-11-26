@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}{{ a.code }}{% endblock %}
+{% block page_title %}{{ a.code }} · {{ a.patient.full_name }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header"><span>Admission</span>{% status_badge a.status a.get_status_display %}</div><div class="card-body"><dl class="kv mb-0">
+      <dt>Patient</dt><dd><a href="{% url 'patients:detail' a.patient_id %}">{{ a.patient.full_name }}</a> · {{ a.patient.mrn }}</dd>
+      <dt>Ward / bed</dt><dd>{{ a.bed }} ({{ a.bed.ward.get_ward_type_display }})</dd>
+      <dt>Attending doctor</dt><dd>{{ a.attending_doctor }}</dd>
+      <dt>Admitted</dt><dd>{{ a.admitted_at|date:"d M Y, H:i" }} · day {{ a.length_of_stay }}</dd>
+      <dt>Reason</dt><dd>{{ a.reason|linebreaksbr }}</dd>
+      {% if a.discharged_at %}<dt>Discharged</dt><dd>{{ a.discharged_at|date:"d M Y, H:i" }}</dd>
+      <dt>Discharge summary</dt><dd class="mb-0">{{ a.discharge_summary|linebreaksbr }}</dd>{% endif %}
+    </dl></div></div>
+    {% if a.status == 'admitted' %}
+      <a href="{% url 'clinical:vitals_create' a.patient_id %}" class="btn btn-outline-primary w-100 mb-2"><i class="bi bi-heart-pulse me-1"></i> Record vitals</a>
+      {% if user.role == 'doctor' or user.is_hospital_admin %}
+      <div class="card border-warning"><div class="card-header">Discharge patient</div><div class="card-body">
+        <form method="post" action="{% url 'clinical:admission_discharge' a.pk %}" data-confirm="Discharge this patient and bill room charges?">{% csrf_token %}
+          {{ discharge_form.discharge_summary }}
+          <button class="btn btn-warning w-100 mt-2">Discharge</button>
+        </form>
+      </div></div>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-3"><div class="card-header">Vitals during stay</div>
+      <div class="table-responsive"><table class="table table-sm">
+        <thead><tr><th>When</th><th>Temp</th><th>Pulse</th><th>BP</th><th>SpO₂</th><th>Flags</th><th>By</th></tr></thead>
+        <tbody>{% for v in vitals %}<tr><td class="small">{{ v.recorded_at|date:"d M H:i" }}</td><td>{{ v.temperature|default:"–" }}</td><td>{{ v.pulse|default:"–" }}</td><td>{{ v.bp|default:"–" }}</td><td>{{ v.spo2|default:"–" }}</td>
+          <td>{% for f in v.alerts %}<span class="badge badge-soft-danger me-1">{{ f }}</span>{% endfor %}</td><td class="small">{{ v.recorded_by|default:"" }}</td></tr>
+        {% empty %}<tr><td colspan="7" class="text-center text-muted py-3">No vitals yet.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    <div class="card"><div class="card-header">Nursing & progress notes</div><div class="card-body">
+      {% if a.status == 'admitted' and user.role in 'nurse,doctor' or a.status == 'admitted' and user.is_hospital_admin %}
+      <form method="post" class="mb-3 d-flex gap-2 align-items-start">{% csrf_token %}
+        <div class="flex-grow-1">{{ note_form.note }}</div><button class="btn btn-primary">Add</button>
+      </form>
+      {% endif %}
+      {% for n in notes %}
+        <div class="border-start border-3 ps-3 mb-3" style="border-color:var(--hms-primary)!important">
+          <div class="small text-muted">{{ n.created_at|date:"d M Y, H:i" }} · {{ n.author }}</div>
+          <div>{{ n.note|linebreaksbr }}</div>
+        </div>
+      {% empty %}<div class="text-muted">No notes yet.</div>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load hms_tags %}
+{% block title %}{% if portal %}My bills{% else %}Invoices{% endif %}{% endblock %}
+{% block page_title %}{% if portal %}My bills{% else %}Invoices{% endif %}{% endblock %}
+{% block content %}
+{% if not portal %}
+<div class="page-head">
+  <form class="filter-bar" method="get">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Invoice no., MRN or patient">
+    <select class="form-select" name="status" onchange="this.form.submit()"><option value="">Any status</option>
+      {% for v, l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select class="form-select" name="payment" onchange="this.form.submit()">
+      <option value="">Any payment</option><option value="outstanding" {% if payment == 'outstanding' %}selected{% endif %}>Outstanding</option><option value="paid" {% if payment == 'paid' %}selected{% endif %}>Fully paid</option></select>
+    <button class="btn btn-light"><i class="bi bi-search"></i></button>
+  </form>
+  <a href="{% url 'billing:invoice_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New invoice</a>
+</div>
+{% endif %}
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Invoice</th>{% if not portal %}<th>Patient</th>{% endif %}<th>Date</th><th>Status</th><th>Payment</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th></th></tr></thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr><td class="fw-semibold">{{ inv.number }}</td>{% if not portal %}<td>{{ inv.patient.full_name }}<div class="small text-muted">{{ inv.patient.mrn }}</div></td>{% endif %}
+      <td class="small">{{ inv.created_at|date:"d M Y" }}</td><td>{% status_badge inv.status inv.get_status_display %}</td><td>{% status_badge inv.payment_status %}</td>
+      <td class="text-end">{{ inv.total|money }}</td><td class="text-end text-success">{{ inv.amount_paid|money }}</td>
+      <td class="text-end fw-semibold {% if inv.balance > 0 %}text-danger{% endif %}">{{ inv.balance|money }}</td>
+      <td class="text-end"><a href="{% url 'billing:invoice_detail' inv.pk %}" class="btn btn-sm btn-light">Open</a></td></tr>
+  {% empty %}<tr><td colspan="9"><div class="empty"><i class="bi bi-receipt"></i>No invoices.</div></td></tr>{% endfor %}
+  </tbody>
+</table></div>{% include "partials/pagination.html" %}</div>
+{% endblock %}

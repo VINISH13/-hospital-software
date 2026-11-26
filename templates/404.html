@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block page_title %}Page not found{% endblock %}
+{% block content %}
+<div class="card"><div class="empty py-5"><i class="bi bi-compass"></i>
+  <h5 class="text-body">We couldn't find that page or record.</h5>
+  <a href="{% url 'core:dashboard' %}" class="btn btn-primary mt-2">Back to dashboard</a>
+</div></div>
+{% endblock %}
+{% block public %}<div class="container py-5 text-center"><h3>Page not found</h3><a href="/">Home</a></div>{% endblock %}

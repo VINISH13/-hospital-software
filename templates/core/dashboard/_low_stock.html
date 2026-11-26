@@ -1,0 +1,11 @@
+<div class="card h-100">
+  <div class="card-header"><span><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Low-stock medicines</span>
+    <a href="{% url 'pharmacy:medicine_list' %}?filter=low" class="small">Manage</a></div>
+  <ul class="list-group list-group-flush">
+  {% for m in low_stock %}
+    <li class="list-group-item d-flex justify-content-between"><span>{{ m }}</span><span class="badge badge-soft-danger">{{ m.stock_quantity }} left</span></li>
+  {% empty %}
+    <li class="list-group-item"><div class="empty"><i class="bi bi-check2-circle"></i>Stock levels healthy.</div></li>
+  {% endfor %}
+  </ul>
+</div>
